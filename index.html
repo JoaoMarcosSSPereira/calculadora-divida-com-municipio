@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador REFIS 2022 | JM ANALYTICS</title>
+    
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Estilos Globais */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        /* Animações */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in { animation: fadeIn 0.6s ease-out forwards; }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); } 20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); } 40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+        .shake-error { animation: shake 0.82s cubic-bezier(.36,.07,.19,.97) both; }
+
+        /* Estilos para impressão */
+        @media print {
+            body * { visibility: hidden; }
+            #print-area, #print-area * { visibility: visible; }
+            #print-area {
+                position: absolute; left: 0; top: 0; width: 100%;
+                color: #000 !important;
+            }
+            .no-print { display: none; }
+        }
+    </style>
+</head>
+<body class="bg-slate-100">
+    <main class="w-full max-w-4xl mx-auto p-4 min-h-screen flex items-center justify-center">
+        <div class="bg-white rounded-3xl shadow-2xl p-6 md:p-10 w-full">
+            
+            <!-- Cabeçalho -->
+            <div class="flex justify-between items-center mb-4">
+                <div class="flex items-center gap-4">
+                    <svg class="w-16 h-16 text-emerald-600" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2L2 7V17L12 22L22 17V7L12 2Z" fill="currentColor" fill-opacity="0.1"/>
+                        <path d="M12 2L2 7V17L12 22L22 17V7L12 2ZM12 12L22 7L12 2L2 7L12 12Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M2 7V17L12 22V12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M22 7V17L12 22V12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <div>
+                        <h1 class="text-3xl md:text-4xl font-black text-slate-900">Simulador REFIS 2022</h1>
+                        <p class="text-slate-500 mt-1">Lei Municipal Nº 4.101/2022</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-blue-50 border-l-4 border-blue-500 text-blue-800 p-4 rounded-r-lg mb-8 text-sm">
+                <p>Este simulador aplica-se a débitos vencidos até <strong>31 de dezembro de 2021</strong>.</p>
+            </div>
+
+            <!-- Formulário -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 mb-8">
+                <div>
+                    <label for="valorPrincipal" class="block text-sm font-medium text-slate-700 mb-2">Valor Principal da Dívida</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-500">R$</span>
+                        <input type="text" id="valorPrincipal" placeholder="1.500,00" class="w-full pl-10 pr-4 py-3 bg-slate-100 border-2 border-slate-200 rounded-lg shadow-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition">
+                    </div>
+                </div>
+                <div>
+                    <label for="valorJuros" class="block text-sm font-medium text-slate-700 mb-2">Total de Juros e Multas</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-500">R$</span>
+                        <input type="text" id="valorJuros" placeholder="500,00" class="w-full pl-10 pr-4 py-3 bg-slate-100 border-2 border-slate-200 rounded-lg shadow-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition">
+                    </div>
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Tipo de Contribuinte</label>
+                    <div class="flex gap-4" id="tipoContribuinte">
+                        <label class="flex items-center gap-2 p-3 border-2 border-slate-200 rounded-lg has-[:checked]:bg-emerald-50 has-[:checked]:border-emerald-500 cursor-pointer flex-1">
+                            <input type="radio" name="contribuinte" value="pf" class="form-radio text-emerald-600 focus:ring-emerald-500" checked>
+                            <span>Pessoa Física</span>
+                        </label>
+                        <label class="flex items-center gap-2 p-3 border-2 border-slate-200 rounded-lg has-[:checked]:bg-emerald-50 has-[:checked]:border-emerald-500 cursor-pointer flex-1">
+                            <input type="radio" name="contribuinte" value="pj" class="form-radio text-emerald-600 focus:ring-emerald-500">
+                            <span>Pessoa Jurídica</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Seção de Resultados -->
+            <div id="resultado" class="hidden fade-in">
+                <!-- Opção à Vista -->
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-6 text-center mb-6">
+                    <h3 class="text-xl font-bold text-slate-800">Opção 1: Pagamento à Vista</h3>
+                    <p class="text-5xl font-black my-2 text-emerald-600" id="economiaValorVista">R$ 475,00</p>
+                    <p class="text-slate-600 font-semibold">Economia de 95% sobre juros e multas!</p>
+                    <div class="mt-4">
+                        <span class="text-slate-500">VALOR TOTAL A PAGAR</span>
+                        <p id="vistaTotal" class="text-4xl font-extrabold text-emerald-700"></p>
+                    </div>
+                </div>
+
+                <!-- Opção Parcelada -->
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-6">
+                    <h3 class="text-xl font-bold text-slate-800 text-center mb-4">Opção 2: Pagamento Parcelado</h3>
+                     <div class="md:col-span-2">
+                        <div class="flex justify-between items-center mb-2">
+                            <label for="numParcelas" class="block text-sm font-medium text-slate-700">Selecione o número de parcelas (2 a 10)</label>
+                            <span id="parcelasValor" class="text-lg font-bold text-emerald-600 bg-emerald-100 px-3 py-1 rounded-full">5</span>
+                        </div>
+                        <input type="range" id="numParcelas" min="2" max="10" value="5" class="w-full h-3 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                    </div>
+                    <div id="parcelado-info" class="mt-6 text-center">
+                        <p class="text-lg font-semibold">Com <span id="parceladoNumParcelas" class="text-blue-700">5 parcelas</span>, seu desconto é de:</p>
+                        <p id="descontoParcelado" class="text-4xl font-black my-2 text-blue-600">70%</p>
+                        <p class="text-slate-600">sobre juros e multas</p>
+                        <div class="mt-4">
+                            <span class="text-slate-500">VALOR DE CADA PARCELA</span>
+                            <p id="parceladoValorParcela" class="text-4xl font-extrabold text-blue-700"></p>
+                        </div>
+                    </div>
+                    <div id="parcela-minima-aviso" class="hidden mt-4 bg-red-100 border-l-4 border-red-500 text-red-800 p-4 rounded-r-lg">
+                        <p class="font-bold">Atenção!</p>
+                        <p id="parcela-minima-texto"></p>
+                    </div>
+                </div>
+                
+                <!-- Botão de Relatório -->
+                <div class="text-center mt-8 no-print">
+                    <button id="printBtn" class="bg-slate-600 hover:bg-slate-700 text-white font-bold py-3 px-6 rounded-lg shadow-md transition-transform transform hover:scale-105">
+                        🖨️ Gerar Relatório
+                    </button>
+                </div>
+            </div>
+            
+            <div class="text-center mt-10">
+                <p class="text-sm text-slate-500">Desenvolvido com 🚀 por <span class="font-bold">JM ANALYTICS</span></p>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Área de Impressão (oculta) -->
+    <div id="print-area" class="hidden"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- ELEMENTOS DO DOM ---
+            const valorPrincipalInput = document.getElementById('valorPrincipal');
+            const valorJurosInput = document.getElementById('valorJuros');
+            const tipoContribuinteDiv = document.getElementById('tipoContribuinte');
+            const numParcelasSlider = document.getElementById('numParcelas');
+            const parcelasValorDisplay = document.getElementById('parcelasValor');
+            const resultadoDiv = document.getElementById('resultado');
+            const printBtn = document.getElementById('printBtn');
+
+            // --- FUNÇÕES UTILITÁRIAS ---
+            const autoFormatCurrency = (input) => {
+                let value = input.value.replace(/\D/g, '');
+                value = (value / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                input.value = value === '0,00' ? '' : value;
+            };
+            const parseCurrency = (value) => parseFloat(value.replace(/\./g, '').replace(',', '.')) || 0;
+            const formatCurrency = (value) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            
+            const animateValue = (element, start, end, duration) => {
+                let startTimestamp = null;
+                const step = (timestamp) => {
+                    if (!startTimestamp) startTimestamp = timestamp;
+                    const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                    const currentValue = progress * (end - start) + start;
+                    element.innerHTML = formatCurrency(currentValue);
+                    if (progress < 1) window.requestAnimationFrame(step);
+                };
+                window.requestAnimationFrame(step);
+            };
+
+            // --- LÓGICA PRINCIPAL DE CÁLCULO E ATUALIZAÇÃO ---
+            const updateSimulation = () => {
+                const valorPrincipal = parseCurrency(valorPrincipalInput.value);
+                const valorJuros = parseCurrency(valorJurosInput.value);
+
+                if (valorPrincipal <= 0 || valorJuros <= 0) {
+                    resultadoDiv.classList.add('hidden');
+                    return;
+                }
+                resultadoDiv.classList.remove('hidden');
+
+                // --- CÁLCULO OPÇÃO À VISTA (95% de desconto) ---
+                const descontoVista = valorJuros * 0.95;
+                const totalVista = valorPrincipal + (valorJuros - descontoVista);
+                document.getElementById('economiaValorVista').textContent = formatCurrency(descontoVista);
+                document.getElementById('vistaTotal').textContent = formatCurrency(totalVista);
+
+                // --- CÁLCULO OPÇÃO PARCELADA ---
+                const numParcelas = parseInt(numParcelasSlider.value);
+                parcelasValorDisplay.textContent = numParcelas;
+                document.getElementById('parceladoNumParcelas').textContent = numParcelas + " parcelas";
+
+                let descontoParceladoPercent = 0;
+                if (numParcelas >= 2 && numParcelas <= 5) {
+                    descontoParceladoPercent = 0.70; // 70%
+                } else if (numParcelas >= 6 && numParcelas <= 10) {
+                    descontoParceladoPercent = 0.30; // 30%
+                }
+                
+                document.getElementById('descontoParcelado').textContent = `${descontoParceladoPercent * 100}%`;
+                
+                const descontoParceladoValor = valorJuros * descontoParceladoPercent;
+                const totalParcelado = valorPrincipal + (valorJuros - descontoParceladoValor);
+                const valorParcela = totalParcelado / numParcelas;
+                
+                document.getElementById('parceladoValorParcela').textContent = formatCurrency(valorParcela);
+
+                // --- VALIDAÇÃO DA PARCELA MÍNIMA ---
+                const tipoContribuinte = document.querySelector('input[name="contribuinte"]:checked').value;
+                const parcelaMinima = tipoContribuinte === 'pf' ? 50 : 100; // Simplificado para PF e PJ. A lei tem 3 casos, mas para a UI, 2 são suficientes.
+                const avisoDiv = document.getElementById('parcela-minima-aviso');
+                const avisoTexto = document.getElementById('parcela-minima-texto');
+
+                if (valorParcela < parcelaMinima) {
+                    avisoTexto.textContent = `O valor da parcela (${formatCurrency(valorParcela)}) é inferior ao mínimo de ${formatCurrency(parcelaMinima)} para ${tipoContribuinte === 'pf' ? 'Pessoa Física' : 'Pessoa Jurídica'}.`;
+                    avisoDiv.classList.remove('hidden');
+                } else {
+                    avisoDiv.classList.add('hidden');
+                }
+            };
+
+            // --- EVENT LISTENERS ---
+            [valorPrincipalInput, valorJurosInput, numParcelasSlider].forEach(el => {
+                el.addEventListener('input', updateSimulation);
+            });
+            tipoContribuinteDiv.addEventListener('change', updateSimulation);
+
+            // --- LÓGICA DE IMPRESSÃO ---
+            printBtn.addEventListener('click', () => {
+                // Coleta os dados atuais para o relatório
+                const valorPrincipal = parseCurrency(valorPrincipalInput.value);
+                const valorJuros = parseCurrency(valorJurosInput.value);
+                const numParcelas = parseInt(numParcelasSlider.value);
+                const tipoContribuinte = document.querySelector('input[name="contribuinte"]:checked').value === 'pf' ? 'Pessoa Física' : 'Pessoa Jurídica';
+
+                // Cálculos para o relatório
+                const descontoVista = valorJuros * 0.95;
+                const totalVista = valorPrincipal + (valorJuros - descontoVista);
+                
+                let descontoParceladoPercent = 0;
+                if (numParcelas >= 2 && numParcelas <= 5) descontoParceladoPercent = 0.70;
+                else if (numParcelas >= 6 && numParcelas <= 10) descontoParceladoPercent = 0.30;
+                
+                const totalParcelado = valorPrincipal + (valorJuros * (1 - descontoParceladoPercent));
+                const valorParcela = totalParcelado / numParcelas;
+
+                const reportHTML = `
+                    <div style="font-family: Inter, sans-serif; padding: 40px; color: #111827;">
+                        <h1 style="font-size: 2.25rem; font-weight: 800; text-align: center; color: #047857;">Relatório de Simulação - REFIS 2022</h1>
+                        <p style="text-align: center; margin-bottom: 40px; font-size: 1.125rem;">Prefeitura de Campo Belo - MG (Lei Nº 4.101/2022)</p>
+                        <p style="text-align: center; margin-bottom: 40px;">Gerado em: ${new Date().toLocaleString('pt-BR')}</p>
+                        
+                        <h2 style="font-size: 1.5rem; font-weight: 700; border-bottom: 2px solid #ccc; padding-bottom: 8px; margin-bottom: 20px;">Dados da Simulação</h2>
+                        <p><strong>Tipo de Contribuinte:</strong> ${tipoContribuinte}</p>
+                        <p><strong>Valor Principal:</strong> ${formatCurrency(valorPrincipal)}</p>
+                        <p><strong>Juros e Multas (Original):</strong> ${formatCurrency(valorJuros)}</p>
+                        
+                        <h2 style="font-size: 1.5rem; font-weight: 700; border-bottom: 2px solid #ccc; padding-bottom: 8px; margin-top: 40px; margin-bottom: 20px;">Opções de Pagamento</h2>
+                        
+                        <div style="border: 2px solid #059669; border-radius: 12px; padding: 20px; margin-bottom: 20px;">
+                            <h3 style="font-size: 1.25rem; font-weight: 700; color: #047857;">✅ Pagamento à Vista</h3>
+                            <p><strong>Desconto sobre Juros/Multas:</strong> 95% (${formatCurrency(descontoVista)})</p>
+                            <p style="font-size: 1.5rem; font-weight: 800; margin-top: 10px;">Valor Final: ${formatCurrency(totalVista)}</p>
+                        </div>
+                        
+                        <div style="border: 2px solid #1d4ed8; border-radius: 12px; padding: 20px;">
+                            <h3 style="font-size: 1.25rem; font-weight: 700; color: #1e40af;">🗓️ Pagamento Parcelado (Simulação para ${numParcelas}x)</h3>
+                            <p><strong>Desconto sobre Juros/Multas:</strong> ${descontoParceladoPercent * 100}%</p>
+                            <p style="font-size: 1.5rem; font-weight: 800; margin-top: 10px;">${numParcelas} parcelas de ${formatCurrency(valorParcela)}</p>
+                        </div>
+                        
+                        <p style="text-align: center; margin-top: 50px; font-size: 0.875rem; color: #6b7280;">Simulação gerada pela plataforma JM ANALYTICS.</p>
+                    </div>
+                `;
+                document.getElementById('print-area').innerHTML = reportHTML;
+                window.print();
+            });
+        });
+    </script>
+</body>
+</html>
